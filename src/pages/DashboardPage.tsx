@@ -1,12 +1,9 @@
 import { useRef, useState } from 'react';
-import { KpiGrid } from '../components/dashboard/KpiGrid';
-import { CalendarCard } from '../components/dashboard/CalendarCard';
-import { EquityChart } from '../components/dashboard/EquityChart';
-import { HourChart, RDistributionChart, WeekdayChart } from '../components/dashboard/BarCharts';
 import { FilterBar } from '../components/dashboard/FilterBar';
 import { TradesView } from '../components/trades/TradesView';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Segmented } from '../components/ui/Segmented';
+import { ProDashboard, type Unit } from '../components/dashboard/pro/ProDashboard';
 import { Icon } from '../components/ui/Icon';
 import { LoadState } from '../components/layout/LoadState';
 import { exportJpg, exportPdf } from '../lib/export/visual';
@@ -20,6 +17,7 @@ type Tab = 'stats' | 'trades';
 
 export default function DashboardPage() {
   const [tab, setTab] = useState<Tab>('stats');
+  const [unit, setUnit] = useState<Unit>('R');
   const ref = useRef<HTMLDivElement>(null);
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -75,7 +73,7 @@ export default function DashboardPage() {
 
       <FilterBar />
 
-      <div data-no-export>
+      <div data-no-export className="flex flex-wrap items-center justify-between gap-2">
         <Segmented
           ariaLabel="Onglet"
           value={tab}
@@ -85,20 +83,22 @@ export default function DashboardPage() {
             { value: 'trades', label: 'Récap trades' },
           ]}
         />
+        {tab === 'stats' && (
+          <Segmented
+            ariaLabel="Unité des graphiques"
+            value={unit}
+            onChange={setUnit}
+            options={[
+              { value: 'R', label: 'Graphiques en R' },
+              { value: 'EUR', label: 'en €' },
+            ]}
+          />
+        )}
       </div>
 
       <LoadState>
         {tab === 'stats' ? (
-          <div className="space-y-4">
-            <KpiGrid />
-            <CalendarCard />
-            <EquityChart />
-            <div className="grid gap-4 lg:grid-cols-3">
-              <RDistributionChart />
-              <WeekdayChart />
-              <HourChart />
-            </div>
-          </div>
+          <ProDashboard unit={unit} />
         ) : (
           <TradesView />
         )}
