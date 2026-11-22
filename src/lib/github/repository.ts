@@ -1,5 +1,5 @@
 import { TradesFileSchema, type Account, type Trade, type TradesFile } from '../../types/trade';
-import { DEFAULT_THEME, FONTS_NUM, FONTS_TEXT, styleOf, type SavedTheme, type Theme } from '../theme';
+import { DEFAULT_THEME, FONTS_NUM, FONTS_TEXT, sanitizeLayout, styleOf, type Layout, type SavedTheme, type Theme } from '../theme';
 import {
   GitHubError,
   bytesToBase64,
@@ -96,6 +96,7 @@ export interface SharedSettings {
   accounts: Account[];
   theme: Theme;
   themeLibrary: SavedTheme[];
+  layout: Layout;
 }
 
 export const SHARED_KEYS: (keyof SharedSettings)[] = [
@@ -108,6 +109,7 @@ export const SHARED_KEYS: (keyof SharedSettings)[] = [
   'accounts',
   'theme',
   'themeLibrary',
+  'layout',
 ];
 
 export function pickShared(s: SharedSettings): SharedSettings {
@@ -154,6 +156,8 @@ export async function loadSharedSettings(cfg: RepoConfig): Promise<Partial<Share
       if (list.length) out.accounts = list;
     } else if (k === 'theme') {
       if (v && typeof v === 'object') out.theme = sanitizeTheme(v as Partial<Theme>);
+    } else if (k === 'layout') {
+      if (v && typeof v === 'object') out.layout = sanitizeLayout(v as Partial<Layout>);
     } else if (k === 'themeLibrary') {
       const list = Array.isArray(v)
         ? v

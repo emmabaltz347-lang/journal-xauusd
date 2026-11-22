@@ -97,12 +97,12 @@ export function CalendarCard() {
         </div>
       </div>
 
-      <div className="grid gap-2 lg:grid-cols-[1fr_9rem]">
+      <div className="data-scale grid gap-2 lg:grid-cols-[1fr_9em]">
         {/* Grille des jours */}
         <div>
           <div className="mb-1.5 grid grid-cols-5 gap-1 md:gap-1.5">
             {WEEKDAYS.map((d) => (
-              <div key={d} className="rounded-lg bg-white/[0.04] py-1 text-center text-[11px] font-medium text-white/50">
+              <div key={d} className="rounded-lg bg-white/[0.04] py-[0.25em] text-center text-[0.6875em] font-medium text-white/50">
                 {d}
               </div>
             ))}
@@ -120,7 +120,7 @@ export function CalendarCard() {
                       onClick={() => pickDay(d)}
                       disabled={!traded}
                       title={traded ? `${d.count} trade${d.count > 1 ? 's' : ''} · cliquer pour filtrer sur ce jour` : undefined}
-                      className={`relative flex aspect-square flex-col items-end justify-between rounded-lg border p-1 text-right transition md:aspect-[16/10] md:rounded-xl md:p-2 ${
+                      className={`cal-cell relative flex flex-col items-end justify-between rounded-lg border p-[0.25em] text-right transition md:rounded-xl md:p-[0.5em] ${
                         !d.inMonth
                           ? 'border-transparent bg-transparent opacity-30'
                           : pos
@@ -130,7 +130,7 @@ export function CalendarCard() {
                               : 'border-white/[0.06] bg-white/[0.03]'
                       } ${selectedDay === d.date ? 'ring-2 ring-gold' : d.date === today ? 'ring-1 ring-white/40' : ''} ${traded ? 'cursor-pointer' : 'cursor-default'}`}
                     >
-                      <span className={`num text-[10px] md:text-xs ${d.inMonth ? 'text-white/55' : 'text-white/30'}`}>{d.day}</span>
+                      <span className={`num text-[0.625em] md:text-[0.75em] ${d.inMonth ? 'text-white/55' : 'text-white/30'}`}>{d.day}</span>
                       {d.hasNotes && (
                         <span className="absolute left-1 top-1 text-white/50 md:left-2 md:top-2" title="Notes">
                           <Icon name="edit" size={12} />
@@ -138,13 +138,13 @@ export function CalendarCard() {
                       )}
                       {traded && (
                         <span className="w-full">
-                          <span className={`num block truncate text-[10px] font-semibold leading-tight md:text-sm ${tone(unit === 'EUR' ? d.pnl : d.r)}`}>
+                          <span className={`num block truncate text-[0.625em] font-semibold leading-tight md:text-[0.875em] ${tone(unit === 'EUR' ? d.pnl : d.r)}`}>
                             {value(d.pnl, d.r, true)}
                           </span>
-                          <span className="hidden text-[10px] leading-tight text-white/55 md:block">
+                          <span className="hidden text-[0.625em] leading-tight text-white/55 md:block">
                             {d.count} trade{d.count > 1 ? 's' : ''}
                           </span>
-                          <span className="num hidden text-[10px] leading-tight text-white/40 md:block">{fmtPct(d.wins / d.count, 0)}</span>
+                          <span className="num hidden text-[0.625em] leading-tight text-white/40 md:block">{fmtPct(d.wins / d.count, 0)}</span>
                         </span>
                       )}
                     </button>
@@ -156,20 +156,20 @@ export function CalendarCard() {
         </div>
 
         {/* Totaux par semaine */}
-        <div className="mt-1 grid grid-cols-3 gap-1.5 sm:grid-cols-6 lg:mt-[1.85rem] lg:grid-cols-1 lg:gap-1.5">
+        <div className="mt-1 grid grid-cols-3 gap-1.5 sm:grid-cols-6 lg:mt-[1.85em] lg:grid-cols-1 lg:gap-1.5">
           {month.weeks.map((w, wi) => (
             <button
               key={wi}
               onClick={() => w.tradingDays && pickWeek((w.days.find((d) => d.inMonth) ?? w.days[0]).date)}
               disabled={!w.tradingDays}
-              className="flex flex-col justify-center rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-2 text-left transition enabled:hover:bg-white/[0.08] lg:aspect-auto lg:min-h-0 lg:flex-1"
+              className="flex flex-col justify-center rounded-xl border border-white/10 bg-white/[0.04] px-[0.625em] py-[0.5em] text-left transition enabled:hover:bg-white/[0.08] lg:aspect-auto lg:min-h-0 lg:flex-1"
               title={w.tradingDays ? 'Filtrer sur cette semaine' : undefined}
             >
-              <span className="text-[11px] text-white/50">Semaine {wi + 1}</span>
-              <span className={`num text-sm font-semibold ${tone(unit === 'EUR' ? w.pnl : w.r)}`}>
+              <span className="text-[0.6875em] text-white/50">Semaine {wi + 1}</span>
+              <span className={`num text-[0.875em] font-semibold ${tone(unit === 'EUR' ? w.pnl : w.r)}`}>
                 {w.tradingDays ? value(w.pnl, w.r, true) : unit === 'EUR' ? '0 €' : '0R'}
               </span>
-              <span className="text-[10px] text-white/40">
+              <span className="text-[0.625em] text-white/40">
                 {w.tradingDays} jour{w.tradingDays > 1 ? 's' : ''}
               </span>
             </button>

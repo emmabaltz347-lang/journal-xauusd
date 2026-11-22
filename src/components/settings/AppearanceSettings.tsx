@@ -4,6 +4,8 @@ import { useSettings } from '../../hooks/useSettings';
 import { Icon } from '../ui/Icon';
 import {
   DEFAULT_GLASS,
+  DEFAULT_LAYOUT,
+  type Layout,
   FONTS_NUM,
   contrastRatio,
   luminance,
@@ -57,6 +59,8 @@ export function AppearanceSettings() {
   const save = (patch: { theme?: Theme; themeLibrary?: SavedTheme[] }) => void updateShared(patch).catch(() => {});
   const update = (patch: { theme: Theme }) => save(patch);
   const t = settings.theme;
+  const lay = settings.layout;
+  const setLayout = (layout: Layout) => void updateShared({ layout }).catch(() => {});
   const library = settings.themeLibrary;
   // les retouches gardent le thème d'origine sélectionné (pour pouvoir les enregistrer dedans)
   const set = (patch: Partial<Theme>) => update({ theme: { ...t, ...patch } });
@@ -264,6 +268,82 @@ export function AppearanceSettings() {
                 Verre d'origine
               </button>
               <span>Opaque</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="label !mb-0">Mise en page</span>
+            {(lay.custom || lay.cardScale !== DEFAULT_LAYOUT.cardScale) && (
+              <button type="button" className="text-[11px] text-white/45 hover:text-gold" onClick={() => setLayout(DEFAULT_LAYOUT)}>
+                Mise en page d'origine
+              </button>
+            )}
+          </div>
+
+          <div className="hidden md:block">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-white/80">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-gold"
+                checked={lay.custom}
+                onChange={(e) => setLayout({ ...lay, custom: e.target.checked })}
+              />
+              Marges personnalisées (ordinateur)
+            </label>
+            <div className={`mt-3 grid gap-4 sm:grid-cols-2 ${lay.custom ? '' : 'pointer-events-none opacity-40'}`}>
+              {(
+                [
+                  ['Marge gauche', 'marginLeft'],
+                  ['Marge droite', 'marginRight'],
+                ] as const
+              ).map(([label, key]) => (
+                <div key={key}>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-white/60">{label}</span>
+                    <span className="num text-xs text-gold">{lay[key]} px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={400}
+                    step={4}
+                    value={lay[key]}
+                    disabled={!lay.custom}
+                    onChange={(e) => setLayout({ ...lay, [key]: Number(e.target.value) })}
+                    className="w-full accent-gold"
+                    aria-label={label}
+                  />
+                </div>
+              ))}
+            </div>
+            <p className="mt-1 text-[11px] text-white/40">
+              Désactivé : le contenu garde sa largeur d'origine, centrée. Activé : vous réglez l'espace à gauche (après le menu) et à droite.
+            </p>
+          </div>
+
+          <div className="mt-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-white/60">Taille des cartes de données (chiffres clés, calendrier)</span>
+              <span className="num text-xs text-gold">{lay.cardScale} %</span>
+            </div>
+            <input
+              type="range"
+              min={70}
+              max={140}
+              step={5}
+              value={lay.cardScale}
+              onChange={(e) => setLayout({ ...lay, cardScale: Number(e.target.value) })}
+              className="w-full accent-gold"
+              aria-label="Taille des cartes de données"
+            />
+            <div className="flex justify-between text-[10px] text-white/40">
+              <span>Plus petites</span>
+              <button type="button" className="hover:text-gold" onClick={() => setLayout({ ...lay, cardScale: 100 })}>
+                Taille d'origine
+              </button>
+              <span>Plus grandes</span>
             </div>
           </div>
         </div>

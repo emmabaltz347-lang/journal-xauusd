@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { applyTheme } from '../lib/theme';
+import { applyLayout, applyTheme } from '../lib/theme';
 import type { Settings } from '../types/trade';
 import { loadSettings, saveSettings } from '../lib/storage';
 import type { RepoConfig } from '../lib/github/client';
@@ -40,6 +40,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   settingsRef.current = settings;
 
   useEffect(() => applyTheme(settings.theme), [settings.theme]);
+  useEffect(() => applyLayout(settings.layout), [settings.layout]);
 
   const update = useCallback((patch: Partial<Settings>) => {
     setSettings((s) => {

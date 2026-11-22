@@ -187,3 +187,35 @@ export function contrastRatio(a: string, b: string): number {
   const lb = luminance(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
+
+// --- Mise en page (marges du contenu sur ordinateur, taille des cartes de données) -------
+export interface Layout {
+  /** false = mise en page d'origine (largeur limitée et centrée) */
+  custom: boolean;
+  marginLeft: number; // px, entre la barre latérale et le contenu
+  marginRight: number; // px, à droite du contenu
+  /** taille des cartes de données en % (100 = d'origine) */
+  cardScale: number;
+}
+
+export const DEFAULT_LAYOUT: Layout = { custom: false, marginLeft: 24, marginRight: 24, cardScale: 100 };
+
+const clamp = (n: unknown, min: number, max: number, def: number) =>
+  typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : def;
+
+export function sanitizeLayout(l: Partial<Layout> | undefined): Layout {
+  return {
+    custom: typeof l?.custom === 'boolean' ? l.custom : DEFAULT_LAYOUT.custom,
+    marginLeft: clamp(l?.marginLeft, 0, 600, DEFAULT_LAYOUT.marginLeft),
+    marginRight: clamp(l?.marginRight, 0, 600, DEFAULT_LAYOUT.marginRight),
+    cardScale: clamp(l?.cardScale, 60, 160, DEFAULT_LAYOUT.cardScale),
+  };
+}
+
+export function applyLayout(l: Layout) {
+  const root = document.documentElement;
+  root.classList.toggle('custom-margins', l.custom);
+  root.style.setProperty('--page-ml', `${l.marginLeft}px`);
+  root.style.setProperty('--page-mr', `${l.marginRight}px`);
+  root.style.setProperty('--card-scale', String(l.cardScale / 100));
+}

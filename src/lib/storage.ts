@@ -1,5 +1,5 @@
 import type { Settings, Trade } from '../types/trade';
-import { DEFAULT_THEME, defaultThemeLibrary } from './theme';
+import { DEFAULT_LAYOUT, DEFAULT_THEME, defaultThemeLibrary, sanitizeLayout } from './theme';
 import { defaultAccounts } from './calc/accounts';
 
 const KEY_SETTINGS = 'jx.settings.v1';
@@ -20,6 +20,7 @@ export const DEFAULT_SETTINGS: Settings = {
   eurUsd: 1.15,
   accounts: defaultAccounts(),
   themeLibrary: defaultThemeLibrary(),
+  layout: DEFAULT_LAYOUT,
 };
 
 function read<T>(key: string): T | null {
@@ -45,6 +46,7 @@ export const loadSettings = (): Settings => {
   const merged = { ...DEFAULT_SETTINGS, ...saved, theme: { ...DEFAULT_THEME, ...(saved.theme ?? {}) } };
   // anciennes versions : un seul capital → compte principal
   if (!saved.themeLibrary?.length) merged.themeLibrary = defaultThemeLibrary();
+  merged.layout = sanitizeLayout(saved.layout);
   // anciennes sauvegardes sans transparence
   merged.themeLibrary = merged.themeLibrary.map((x) => ({ ...x, style: { ...x.style, glass: x.style.glass ?? merged.theme.glass ?? 25, title: x.style.title ?? '#ffffff', text: x.style.text ?? '#ffffff' } }));
   if (!saved.accounts?.length) merged.accounts = defaultAccounts(merged.startingCapital, merged.defaultRiskPercent);

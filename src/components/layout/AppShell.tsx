@@ -111,7 +111,7 @@ export default function AppShell() {
         <SyncBadge />
       </header>
 
-      <main className="pb-nav mx-auto max-w-[1400px] px-4 pt-4 md:pl-[17.5rem] md:pr-6 md:pt-6">
+      <main className="app-main pb-nav mx-auto max-w-[1400px] px-4 pt-4 md:pl-[17.5rem] md:pr-6 md:pt-6">
         <Outlet />
       </main>
 

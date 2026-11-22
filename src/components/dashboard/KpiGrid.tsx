@@ -32,7 +32,7 @@ export function KpiGrid() {
         className="col-span-2 lg:row-span-2 lg:flex lg:flex-col lg:justify-center"
         sub={`${s.count} trade${s.count > 1 ? 's' : ''} clôturé${s.count > 1 ? 's' : ''} · ${fmtR(s.expectancy)} en moyenne`}
       >
-        <CountUp value={s.totalR} format={(n) => fmtR(n)} className={`text-3xl md:text-5xl ${resultClass(s.totalR)}`} />
+        <CountUp value={s.totalR} format={(n) => fmtR(n)} className={`text-[1.25em] md:text-[1.765em] ${resultClass(s.totalR)}`} />
       </KpiCard>
       <KpiCard
         index={1}
@@ -46,7 +46,7 @@ export function KpiGrid() {
         }
         hint="Capital de départ + gains cumulés de tous les trades du ou des comptes (hors filtres de période)"
       >
-        <CountUp value={capital} format={(n) => fmtEur(n)} className="text-3xl text-gold md:text-4xl" />
+        <CountUp value={capital} format={(n) => fmtEur(n)} className="text-[1.25em] text-gold md:text-[1.32em]" />
       </KpiCard>
 
       <KpiCard
@@ -67,7 +67,7 @@ export function KpiGrid() {
         }
         hint="Somme des gains et pertes en € des trades affichés (filtres appliqués)"
       >
-        <CountUp value={s.totalEur} format={(n) => fmtEur(n, true)} className={`text-3xl md:text-4xl ${resultClass(s.totalEur)}`} />
+        <CountUp value={s.totalEur} format={(n) => fmtEur(n, true)} className={`text-[1.25em] md:text-[1.32em] ${resultClass(s.totalEur)}`} />
       </KpiCard>
 
       <KpiCard index={2} label="Winrate" sub={`${s.wins} gagnants · ${s.losses} perdants`}>

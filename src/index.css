@@ -114,3 +114,28 @@ input[type='date']::-webkit-calendar-picker-indicator { filter: invert(0.8); }
 
 .pb-nav { padding-bottom: calc(6.5rem + var(--safe-bottom)); }
 @media (min-width: 768px) { .pb-nav { padding-bottom: 2.5rem; } }
+
+/* Marges personnalisées (Réglages → Apparence → Mise en page), ordinateur uniquement */
+@media (min-width: 768px) {
+  html.custom-margins main.app-main {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+    /* barre latérale : 1rem du bord + 15rem de large */
+    padding-left: calc(16rem + var(--page-ml, 24px));
+    padding-right: var(--page-mr, 24px);
+  }
+}
+
+/* Taille des cartes de données : les tailles internes sont en « em » */
+.data-scale {
+  font-size: calc(1rem * var(--card-scale, 1));
+}
+.cal-cell {
+  aspect-ratio: calc(1 / var(--card-scale, 1));
+}
+@media (min-width: 768px) {
+  .cal-cell {
+    aspect-ratio: calc(1.6 / var(--card-scale, 1));
+  }
+}
