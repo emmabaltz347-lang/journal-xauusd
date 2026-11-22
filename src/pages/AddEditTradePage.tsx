@@ -13,7 +13,7 @@ export default function AddEditTradePage() {
   const trade = id ? trades.find((t) => t.id === id) : undefined;
 
   return (
-    <div className="max-w-7xl">
+    <div className="mx-auto max-w-5xl">
       <PageHeader
         title={id ? 'Modifier le trade' : 'Nouveau trade'}
         subtitle={mode === 'local' ? 'Mode démo : enregistré dans ce navigateur uniquement' : 'Enregistré dans votre repo GitHub'}

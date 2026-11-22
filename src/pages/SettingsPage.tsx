@@ -176,7 +176,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-6xl space-y-4">
+    <div className="mx-auto max-w-4xl space-y-4">
       <PageHeader title="Réglages" subtitle="Comptes, apparence et synchronisation · communs à vos appareils connectés (sauf le token)" />
 
       <GlassCard

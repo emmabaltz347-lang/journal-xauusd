@@ -81,7 +81,7 @@ export default function AppShell() {
       <UpdateBanner />
 
       {/* Barre latérale desktop */}
-      <aside className="glass fixed inset-y-3 left-3 z-30 hidden w-56 flex-col gap-8 p-4 md:flex">
+      <aside className="glass fixed inset-y-4 left-4 z-30 hidden w-60 flex-col gap-8 p-5 md:flex">
         <Logo />
         <nav className="flex flex-col gap-1">
           {NAV.map((n) => (
@@ -111,7 +111,7 @@ export default function AppShell() {
         <SyncBadge />
       </header>
 
-      <main className="pb-nav px-4 pt-4 md:pl-[15.5rem] md:pr-3 md:pt-3">
+      <main className="pb-nav mx-auto max-w-[1400px] px-4 pt-4 md:pl-[17.5rem] md:pr-6 md:pt-6">
         <Outlet />
       </main>
 
