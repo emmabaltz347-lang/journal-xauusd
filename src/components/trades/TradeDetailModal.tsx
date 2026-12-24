@@ -100,7 +100,7 @@ export function TradeDetailModal({ trade, onClose }: { trade: ComputedTrade | nu
             <Info label="R:R prévu">{(() => { const rr = plannedRR(t.direction, t.entryPrice, t.stopLoss, t.takeProfit); return rr == null ? '—' : fmtR(rr); })()}</Info>
             <Info label="Lots">{t.lots != null ? String(t.lots).replace('.', ',') : '—'}</Info>
             <Info label="Résultat en $">{t.pnlUsd != null ? fmtUsd(t.pnlUsd, true) : '—'}</Info>
-            <Info label="Change en €">{t.pnlUsd != null || t.pnlManual != null ? fmtEur(t.pnlEur, true) : '—'}</Info>
+            <Info label="Échange">{t.exchangeEur != null ? fmtEur(t.exchangeEur, true) : '—'}</Info>
             <Info label="Risque">
               {fmtEur(t.riskEur)} · {String(t.riskPercent).replace('.', ',')} %
             </Info>

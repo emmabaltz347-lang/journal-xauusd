@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { fetchEurUsdAt, type FxQuote } from '../../lib/fx';
-import { Icon } from '../ui/Icon';
 import { DEFAULT_ERROR_TAGS, type Account, type Direction, type Emotion, type Trade } from '../../types/trade';
 import { accountIdOf, capitalAt } from '../../lib/calc/accounts';
 import { useFilters } from '../../hooks/useFilters';
@@ -56,6 +55,7 @@ interface Draft {
   riskPercent: string;
   lots: string;
   eurUsd: string;
+  exchange: string;
   eurManual: boolean;
   pnlManual: string;
   rManual: boolean;
@@ -80,6 +80,7 @@ function toDraft(t: Trade | undefined, account: Account, defaultEurUsd: number):
     riskPercent: toInput(t?.riskPercent ?? account.defaultRiskPercent),
     lots: toInput(t?.lots),
     eurUsd: toInput(t?.eurUsd ?? defaultEurUsd),
+    exchange: toInput(t?.exchangeEur),
     eurManual: t?.pnlManual != null,
     pnlManual: toInput(t?.pnlManual),
     rManual: t?.rManual ?? false,
@@ -215,7 +216,7 @@ export function TradeForm({ trade, onDone }: { trade?: Trade; onDone: (t: Trade)
     if (!tpOk) return setError(`Le take profit doit être ${d.direction === 'buy' ? 'au-dessus du' : 'sous le'} prix d’entrée.`);
     if (d.lots.trim() && !hasLots) return setError('Le nombre de lots doit être un nombre positif (ex. 0,10).');
     if (effectiveRisk == null || effectiveRisk <= 0) return setError('Le % de risque doit être positif.');
-    if (hasLots && !(rate && rate > 0)) return setError('Indiquez le taux EUR/USD (ex. 1,11).');
+    if (d.exchange.trim() && parseDecimal(d.exchange) == null) return setError("Le montant de l'échange doit être un nombre (ex. -2,35).");
     if (d.eurManual && parseDecimal(d.pnlManual) == null) return setError('Saisissez le résultat en € ou décochez « € exact du broker ».');
     if (d.rManual && parseDecimal(d.rMultiple) == null) return setError('Saisissez le R manuel ou repassez en calcul automatique.');
 
@@ -236,6 +237,7 @@ export function TradeForm({ trade, onDone }: { trade?: Trade; onDone: (t: Trade)
       outcome,
       riskPercent: effectiveRisk,
       lots: hasLots ? lots : null,
+      exchangeEur: d.exchange.trim() ? parseDecimal(d.exchange) : null,
       eurUsd: hasLots && rate && rate > 0 ? rate : null,
       pnlManual: d.eurManual ? parseDecimal(d.pnlManual) : null,
       rMultiple: r,
@@ -375,41 +377,16 @@ export function TradeForm({ trade, onDone }: { trade?: Trade; onDone: (t: Trade)
                   onChange={(e) => set('lots', e.target.value)}
                 />
               </Field>
-              <Field
-                label="Change en €"
-                hint={
-                  hasLots && usdResult != null
-                    ? `${fmtUsd(usdResult, true)} · ${d.eurManual ? 'montant saisi' : fxHint}`
-                    : hasLots
-                      ? 'après la sortie'
-                      : 'avec les lots'
-                }
-              >
-                <div className="relative">
-                  <input
-                    className={`field num !pr-10 ${eur != null ? resultClass(eur) : ''}`}
-                    inputMode="decimal"
-                    placeholder={hasLots ? '0,00' : '—'}
-                    disabled={!hasLots && !d.eurManual}
-                    value={d.eurManual ? d.pnlManual : autoEur != null && hasLots ? toInput(autoEur) : ''}
-                    onChange={(e) => setD((x) => ({ ...x, eurManual: true, pnlManual: e.target.value }))}
-                    aria-label="Montant en euros du change"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      fxTouched.current = false;
-                      setD((x) => ({ ...x, eurManual: false }));
-                      void loadFx(d.entryAt, true);
-                    }}
-                    disabled={fx === 'loading' || !hasLots}
-                    className="absolute inset-y-0 right-1 my-auto flex h-8 w-8 items-center justify-center rounded-lg text-white/50 hover:bg-white/10 hover:text-gold disabled:opacity-30"
-                    aria-label="Recalculer le change en euros"
-                    title="Recalculer avec le cours EUR/USD de l'heure d'entrée"
-                  >
-                    <Icon name="refresh" size={15} className={fx === 'loading' ? 'animate-spin' : ''} />
-                  </button>
-                </div>
+              <Field label="Échange (€)" hint="swap · n'affecte pas le résultat">
+                <input
+                  className="field num"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  placeholder="0,00"
+                  value={d.exchange}
+                  onChange={(e) => set('exchange', e.target.value)}
+                  aria-label="Montant de l'échange en euros"
+                />
               </Field>
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-white/50">
@@ -483,7 +460,7 @@ export function TradeForm({ trade, onDone }: { trade?: Trade; onDone: (t: Trade)
                 {d.eurManual
                   ? 'Montant saisi à la main (commissions et swap inclus).'
                   : hasLots
-                    ? `€ = résultat en $ (mouvement × ${toInput(lots)} lot × ${settings.contractSize} oz) converti au cours EUR/USD de l'heure d'entrée. Tapez le montant de MT4 dans « Change en € » pour l'avoir au centime.`
+                    ? `€ = ${usdResult != null ? fmtUsd(usdResult, true) : 'résultat en $'} (mouvement × ${toInput(lots)} lot × ${settings.contractSize} oz) converti au cours EUR/USD de l'heure d'entrée (${fxHint}). Pour le montant exact au centime, cochez « € exact du broker ».`
                     : '€ = capital au moment du trade × % de risque × R (renseignez les lots pour un calcul exact)'}
               </p>
             </div>

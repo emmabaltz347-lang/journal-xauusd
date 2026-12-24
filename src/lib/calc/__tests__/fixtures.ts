@@ -19,6 +19,7 @@ export function mkTrade(p: Partial<Trade> = {}): Trade {
     pnlManual: null,
     eurUsd: null,
     accountId: null,
+    exchangeEur: null,
     rMultiple: null,
     rManual: false,
     screenshots: { before: null, after: null },

@@ -48,6 +48,8 @@ export const TradeSchema = z.object({
   lots: z.number().positive().nullable().default(null),
   /** Résultat en € saisi à la main (montant exact du broker), prioritaire sur le calcul */
   pnlManual: z.number().nullable().default(null),
+  /** Montant de l'échange (swap) en €, saisi à part : ne modifie pas le résultat du trade */
+  exchangeEur: z.number().nullable().default(null),
   /** Compte de trading (null = compte principal) */
   accountId: z.string().nullable().default(null),
   /** Taux EUR/USD utilisé pour ce trade (figé à l'enregistrement) */
