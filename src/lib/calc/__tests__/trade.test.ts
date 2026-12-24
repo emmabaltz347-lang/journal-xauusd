@@ -43,6 +43,7 @@ describe('lots', () => {
     const t = mkTrade({ direction: 'sell', entryPrice: 3903.56, stopLoss: 3913.58, takeProfit: 3883.56, exitPrice: 3913.58, lots: 0.2, eurUsd: 1.1106 });
     const [c] = computeTrades([t], 10000, opts);
     expect(c.pnlEur).toBe(-180.44);
+    expect(c.pnlUsd).toBe(-200.4); // 10,02 $ × 0,20 lot × 100 oz
     expect(c.riskPercent).toBe(1); // le % saisi n'est pas modifié par les lots
   });
   it('le taux du trade prime sur le taux des réglages', () => {

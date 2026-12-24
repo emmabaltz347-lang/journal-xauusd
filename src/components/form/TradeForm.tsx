@@ -19,7 +19,7 @@ import {
   priceToPips,
 } from '../../lib/calc/trade';
 import { isoToLocalInput, localInputToIso, nowLocalInput } from '../../lib/calc/paris';
-import { fmtEur, fmtPips, fmtR, parseDecimal, resultClass, toInput } from '../../lib/format';
+import { fmtEur, fmtPips, fmtR, fmtUsd, parseDecimal, resultClass, toInput } from '../../lib/format';
 import { useSettings } from '../../hooks/useSettings';
 import { useTrades, type ImageChange } from '../../hooks/useTrades';
 import { Segmented } from '../ui/Segmented';
@@ -187,6 +187,7 @@ export function TradeForm({ trade, onDone }: { trade?: Trade; onDone: (t: Trade)
   const realRiskEur = hasLots && entry != null && sl != null ? riskEurFromLots(entry, sl, lots, calc) : null;
   const realRiskPct = realRiskEur != null && capitalBefore > 0 ? round((realRiskEur / capitalBefore) * 100, 2) : null;
   const effectiveRisk = risk;
+  const usdResult = hasLots && entry != null && exit != null ? round((exit - entry) * (d.direction === 'buy' ? 1 : -1) * lots * settings.contractSize, 2) : null;
   const autoEur =
     hasLots && entry != null && exit != null
       ? lotsToEur((exit - entry) * (d.direction === 'buy' ? 1 : -1), lots, calc)
@@ -374,27 +375,37 @@ export function TradeForm({ trade, onDone }: { trade?: Trade; onDone: (t: Trade)
                   onChange={(e) => set('lots', e.target.value)}
                 />
               </Field>
-              <Field label="EUR/USD" hint={fxHint}>
+              <Field
+                label="Change en €"
+                hint={
+                  hasLots && usdResult != null
+                    ? `${fmtUsd(usdResult, true)} · ${d.eurManual ? 'montant saisi' : fxHint}`
+                    : hasLots
+                      ? 'après la sortie'
+                      : 'avec les lots'
+                }
+              >
                 <div className="relative">
                   <input
-                    className="field num !pr-10"
+                    className={`field num !pr-10 ${eur != null ? resultClass(eur) : ''}`}
                     inputMode="decimal"
-                    value={d.eurUsd}
-                    onChange={(e) => {
-                      fxTouched.current = true;
-                      set('eurUsd', e.target.value);
-                    }}
+                    placeholder={hasLots ? '0,00' : '—'}
+                    disabled={!hasLots && !d.eurManual}
+                    value={d.eurManual ? d.pnlManual : autoEur != null && hasLots ? toInput(autoEur) : ''}
+                    onChange={(e) => setD((x) => ({ ...x, eurManual: true, pnlManual: e.target.value }))}
+                    aria-label="Montant en euros du change"
                   />
                   <button
                     type="button"
                     onClick={() => {
                       fxTouched.current = false;
+                      setD((x) => ({ ...x, eurManual: false }));
                       void loadFx(d.entryAt, true);
                     }}
-                    disabled={fx === 'loading'}
-                    className="absolute inset-y-0 right-1 my-auto flex h-8 w-8 items-center justify-center rounded-lg text-white/50 hover:bg-white/10 hover:text-gold"
-                    aria-label="Actualiser le taux EUR/USD"
-                    title="Taux à l’heure d’entrée"
+                    disabled={fx === 'loading' || !hasLots}
+                    className="absolute inset-y-0 right-1 my-auto flex h-8 w-8 items-center justify-center rounded-lg text-white/50 hover:bg-white/10 hover:text-gold disabled:opacity-30"
+                    aria-label="Recalculer le change en euros"
+                    title="Recalculer avec le cours EUR/USD de l'heure d'entrée"
                   >
                     <Icon name="refresh" size={15} className={fx === 'loading' ? 'animate-spin' : ''} />
                   </button>
@@ -472,7 +483,7 @@ export function TradeForm({ trade, onDone }: { trade?: Trade; onDone: (t: Trade)
                 {d.eurManual
                   ? 'Montant saisi à la main (commissions et swap inclus).'
                   : hasLots
-                    ? `€ = mouvement en $ × ${toInput(lots)} lot × ${settings.contractSize} oz ÷ ${toInput(calc.eurUsd)} (EUR/USD). Pour le montant exact au centime, cochez « € exact du broker ».`
+                    ? `€ = résultat en $ (mouvement × ${toInput(lots)} lot × ${settings.contractSize} oz) converti au cours EUR/USD de l'heure d'entrée. Tapez le montant de MT4 dans « Change en € » pour l'avoir au centime.`
                     : '€ = capital au moment du trade × % de risque × R (renseignez les lots pour un calcul exact)'}
               </p>
             </div>

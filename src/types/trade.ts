@@ -122,6 +122,8 @@ export type ComputedTrade = Trade & {
   closed: boolean;
   /** Montant risqué prévu en € (capital × % de risque saisi) */
   riskEur: number;
+  /** Résultat en $ (mouvement × lots × onces), si les lots sont renseignés */
+  pnlUsd: number | null;
   /** Origine du résultat en € */
   pnlSource: 'manual' | 'lots' | 'risk';
 };

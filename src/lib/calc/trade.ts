@@ -150,9 +150,12 @@ export function computeTrades(
     capitals.set(accountId, capital);
     // risque prévu = capital × % de risque saisi (indépendant des lots)
     const riskEur = round((capitalBefore * t.riskPercent) / 100, 2);
+    const pnlUsd =
+      t.lots && t.exitPrice != null ? round((t.exitPrice - t.entryPrice) * sign(t.direction) * t.lots * opts.contractSize, 2) : null;
     return {
       ...t,
       accountId,
+      pnlUsd,
       r: rr,
       closed,
       capitalBefore,

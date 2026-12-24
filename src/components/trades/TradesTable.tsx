@@ -7,7 +7,7 @@ import { useSettings } from '../../hooks/useSettings';
 import { useToast } from '../../hooks/useToast';
 import type { ComputedTrade } from '../../types/trade';
 import { EMOTION_EMOJI } from '../../types/trade';
-import { fmtDate, fmtEur, fmtPrice, fmtR, fmtTime, resultClass } from '../../lib/format';
+import { fmtDate, fmtEur, fmtPrice, fmtR, fmtTime, fmtUsd, resultClass } from '../../lib/format';
 import { Thumbnail } from './Thumbnail';
 import { DirectionBadge } from './TradeDetailModal';
 import { Icon } from '../ui/Icon';
@@ -23,6 +23,7 @@ const COLS: { key: SortKey | null; label: string; className?: string }[] = [
   { key: null, label: 'TP', className: 'text-right' },
   { key: null, label: 'Sortie', className: 'text-right' },
   { key: null, label: 'Lots', className: 'text-right' },
+  { key: null, label: '$', className: 'text-right' },
   { key: 'r', label: 'R', className: 'text-right' },
   { key: 'eur', label: '€', className: 'text-right' },
   { key: null, label: 'Émotions' },
@@ -317,6 +318,7 @@ export function TradesTable({ trades, onOpen }: { trades: ComputedTrade[]; onOpe
                 <td className="num px-3 py-2 text-right text-white/50">{fmtPrice(t.takeProfit)}</td>
                 <td className="num px-3 py-2 text-right text-white/80">{fmtPrice(t.exitPrice)}</td>
                 <td className="num px-3 py-2 text-right text-white/60">{t.lots != null ? String(t.lots).replace('.', ',') : '—'}</td>
+                <td className={`num whitespace-nowrap px-3 py-2 text-right ${t.pnlUsd != null ? resultClass(t.pnlUsd) : 'text-white/30'}`}>{t.pnlUsd != null ? fmtUsd(t.pnlUsd, true) : '—'}</td>
                 <td className={`num whitespace-nowrap px-3 py-2 text-right font-semibold ${resultClass(t.r)}`}>{t.closed ? fmtR(t.r) : '…'}</td>
                 <td className={`num whitespace-nowrap px-3 py-2 text-right ${resultClass(t.pnlEur)}`}>{fmtEur(t.pnlEur, true)}</td>
                 <td className="whitespace-nowrap px-3 py-2" title={`${t.emotionBefore ?? '—'} → ${t.emotionAfter ?? '—'}`}>

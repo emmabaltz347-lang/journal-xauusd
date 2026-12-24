@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import type { ComputedTrade } from '../../types/trade';
 import { EMOTION_EMOJI } from '../../types/trade';
-import { fmtDateLong, fmtEur, fmtPips, fmtPrice, fmtR, fmtTime, resultClass } from '../../lib/format';
+import { fmtDateLong, fmtEur, fmtPips, fmtPrice, fmtR, fmtTime, fmtUsd, resultClass } from '../../lib/format';
 import { plannedRR } from '../../lib/calc/trade';
 import { Modal } from '../ui/Modal';
 import { Icon } from '../ui/Icon';
@@ -98,7 +98,9 @@ export function TradeDetailModal({ trade, onClose }: { trade: ComputedTrade | nu
             <Info label="Sortie">{fmtPrice(t.exitPrice)}</Info>
             <Info label="Risque SL">{fmtPips(t.slPips)}</Info>
             <Info label="R:R prévu">{(() => { const rr = plannedRR(t.direction, t.entryPrice, t.stopLoss, t.takeProfit); return rr == null ? '—' : fmtR(rr); })()}</Info>
-            <Info label="Lots · EUR/USD">{t.lots != null ? `${String(t.lots).replace('.', ',')} · ${String(t.eurUsd ?? '—').replace('.', ',')}` : '—'}</Info>
+            <Info label="Lots">{t.lots != null ? String(t.lots).replace('.', ',') : '—'}</Info>
+            <Info label="Résultat en $">{t.pnlUsd != null ? fmtUsd(t.pnlUsd, true) : '—'}</Info>
+            <Info label="Change en €">{t.pnlUsd != null || t.pnlManual != null ? fmtEur(t.pnlEur, true) : '—'}</Info>
             <Info label="Risque">
               {fmtEur(t.riskEur)} · {String(t.riskPercent).replace('.', ',')} %
             </Info>

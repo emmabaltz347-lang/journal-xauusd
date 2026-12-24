@@ -59,3 +59,6 @@ export function parseDecimal(s: string): number | null {
 export const toInput = (n: number | null | undefined) => (n == null ? '' : String(n).replace('.', ','));
 
 export const resultClass = (n: number) => (n > 0 ? 'text-gain' : n < 0 ? 'text-loss' : 'text-white/70');
+
+const usd = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
+export const fmtUsd = (n: number, sign = false) => (sign && n > 0 ? `+${usd.format(n)}` : usd.format(n)).replace(/\s?\$US/, ' $');
