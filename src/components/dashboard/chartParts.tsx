@@ -5,7 +5,7 @@ import { useSettings } from '../../hooks/useSettings';
 /** Couleurs des graphiques, issues du thème choisi dans les Réglages */
 export function useChartColors() {
   const { theme } = useSettings().settings;
-  return { gold: theme.accent, gain: theme.gain, loss: theme.loss, bg: theme.bgFrom, axis: 'rgba(255,255,255,0.45)' };
+  return { gold: theme.accent, gain: theme.gain, loss: theme.loss, withdraw: theme.withdraw ?? '#8b8cf8', bg: theme.bgFrom, axis: 'rgba(255,255,255,0.45)' };
 }
 export type ChartColors = ReturnType<typeof useChartColors>;
 

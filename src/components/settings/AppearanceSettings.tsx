@@ -31,6 +31,7 @@ const COLOR_FIELDS: { key: keyof Theme; label: string; hint: string }[] = [
   { key: 'glow', label: 'Halo', hint: 'Lueur animée' },
   { key: 'title', label: 'Titres', hint: 'Titres et libellés' },
   { key: 'text', label: 'Textes', hint: 'Texte courant, axes' },
+  { key: 'withdraw', label: 'Retraits', hint: 'Montants retirés' },
 ];
 
 function Swatches({ c }: { c: Pick<Theme, 'bgFrom' | 'bgTo' | 'accent' | 'gain' | 'loss'> }) {

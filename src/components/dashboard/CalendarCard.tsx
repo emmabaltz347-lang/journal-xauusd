@@ -4,6 +4,8 @@ import { Segmented } from '../ui/Segmented';
 import { Icon } from '../ui/Icon';
 import { useFilters } from '../../hooks/useFilters';
 import { useTrades } from '../../hooks/useTrades';
+import { useSettings } from '../../hooks/useSettings';
+import { accountIdOf } from '../../lib/calc/accounts';
 import { applyFilters } from '../../lib/calc/filters';
 import { buildMonth, parisDayKey, type CalendarDay } from '../../lib/calc/calendar';
 import { parisParts } from '../../lib/calc/paris';
@@ -20,7 +22,8 @@ type Unit = 'EUR' | 'R';
 
 /** Calendrier mensuel des résultats (jours tradés colorés, totaux par semaine et par mois) */
 export function CalendarCard() {
-  const { computed } = useTrades();
+  const { computed, movements } = useTrades();
+  const { settings } = useSettings();
   const { filters, setFilters } = useFilters();
   const today = parisDayKey(new Date().toISOString());
   const now = parisParts(new Date());
@@ -39,6 +42,17 @@ export function CalendarCard() {
   // tous les filtres sauf la période (le calendrier a sa propre navigation)
   const trades = useMemo(() => applyFilters(computed, { ...filters, period: 'all' }), [computed, filters]);
   const month = useMemo(() => buildMonth(trades, ym.y, ym.m), [trades, ym]);
+  // retraits par jour (compte filtré ou tous les comptes)
+  const withdrawals = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const m of movements) {
+      if (m.kind !== 'withdrawal') continue;
+      if (filters.account !== 'all' && accountIdOf(m, settings.accounts) !== filters.account) continue;
+      const k = parisDayKey(m.date);
+      map.set(k, (map.get(k) ?? 0) + m.amount);
+    }
+    return map;
+  }, [movements, filters.account, settings.accounts]);
 
   const shift = (step: number) =>
     setYm(({ y, m }) => {
@@ -131,6 +145,14 @@ export function CalendarCard() {
                       } ${selectedDay === d.date ? 'ring-2 ring-gold' : d.date === today ? 'ring-1 ring-white/40' : ''} ${traded ? 'cursor-pointer' : 'cursor-default'}`}
                     >
                       <span className={`num text-[0.625em] md:text-[0.75em] ${d.inMonth ? 'text-white/55' : 'text-white/30'}`}>{d.day}</span>
+                      {d.inMonth && withdrawals.get(d.date) && (
+                        <span
+                          className="num absolute bottom-[0.3em] left-[0.35em] max-w-[60%] truncate rounded bg-withdraw/15 px-[0.3em] text-[0.55em] font-semibold text-withdraw md:text-[0.62em]"
+                          title={`Retrait de ${fmtEur(withdrawals.get(d.date)!)}`}
+                        >
+                          −{fmtEurCompact(withdrawals.get(d.date)!).replace('+', '')}
+                        </span>
+                      )}
                       {d.hasNotes && (
                         <span className="absolute left-1 top-1 text-white/50 md:left-2 md:top-2" title="Notes">
                           <Icon name="edit" size={12} />

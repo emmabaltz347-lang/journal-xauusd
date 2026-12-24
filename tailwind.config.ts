@@ -12,6 +12,7 @@ export default {
         gold: { DEFAULT: v('--c-accent'), light: v('--c-accent-light'), dark: v('--c-accent-dark') },
         onaccent: v('--c-on-accent'),
         title: v('--c-title'),
+        withdraw: v('--c-withdraw'),
         gain: { DEFAULT: v('--c-gain') },
         loss: { DEFAULT: v('--c-loss') },
       },

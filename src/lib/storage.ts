@@ -48,7 +48,7 @@ export const loadSettings = (): Settings => {
   if (!saved.themeLibrary?.length) merged.themeLibrary = defaultThemeLibrary();
   merged.layout = sanitizeLayout(saved.layout);
   // anciennes sauvegardes sans transparence
-  merged.themeLibrary = merged.themeLibrary.map((x) => ({ ...x, style: { ...x.style, glass: x.style.glass ?? merged.theme.glass ?? 25, title: x.style.title ?? '#ffffff', text: x.style.text ?? '#ffffff' } }));
+  merged.themeLibrary = merged.themeLibrary.map((x) => ({ ...x, style: { ...x.style, glass: x.style.glass ?? merged.theme.glass ?? 25, title: x.style.title ?? '#ffffff', text: x.style.text ?? '#ffffff', withdraw: x.style.withdraw ?? '#8b8cf8' } }));
   if (!saved.accounts?.length) merged.accounts = defaultAccounts(merged.startingCapital, merged.defaultRiskPercent);
   return merged;
 };

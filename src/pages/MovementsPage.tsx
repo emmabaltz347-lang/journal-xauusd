@@ -88,7 +88,7 @@ export default function MovementsPage() {
                     Sans retraits : <span className="num text-white/80">{fmtEur(c.withoutWithdrawals)}</span>
                   </div>
                   <div>
-                    Retraits : <span className="num text-loss">{fmtEur(-c.withdrawals)}</span>
+                    Retraits : <span className="num text-withdraw">{fmtEur(-c.withdrawals)}</span>
                     {c.deposits > 0 && (
                       <>
                         {' '}
@@ -169,11 +169,11 @@ export default function MovementsPage() {
             <ul className="divide-y divide-white/[0.06]">
               {sorted.map((m) => (
                 <li key={m.id} className="flex flex-wrap items-center gap-3 py-2.5">
-                  <span className={`chip ${m.kind === 'withdrawal' ? 'border-loss/40 text-loss' : 'border-gain/40 text-gain'}`}>
+                  <span className={`chip ${m.kind === 'withdrawal' ? 'border-withdraw/50 bg-withdraw/10 text-withdraw' : 'border-gain/40 text-gain'}`}>
                     {m.kind === 'withdrawal' ? 'Retrait' : 'Dépôt'}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className={`num font-semibold ${m.kind === 'withdrawal' ? 'text-loss' : 'text-gain'}`}>
+                    <div className={`num font-semibold ${m.kind === 'withdrawal' ? 'text-withdraw' : 'text-gain'}`}>
                       {m.kind === 'withdrawal' ? '−' : '+'}
                       {fmtEur(m.amount)}
                     </div>

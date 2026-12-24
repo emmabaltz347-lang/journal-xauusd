@@ -84,6 +84,10 @@ export function ProDashboard({ unit }: { unit: Unit }) {
       return { date, capital: cap, sans: Math.round((cap + withdrawals - deposits) * 100) / 100, withdrawals };
     });
   }, [computed, movements, settings.accounts, scope]);
+  const withdrawalDays = useMemo(() => {
+    const accs = settings.accounts;
+    return [...new Set(movements.filter((m) => m.kind === 'withdrawal' && scope.includes(accountIdOf(m, accs))).map((m) => parisDayKey(m.date)))];
+  }, [computed, movements, settings.accounts, scope]);
   const hasMoves = capital.withdrawals > 0 || capital.deposits > 0;
   const days = useMemo(() => dailySeries(filtered, startCapital), [filtered, startCapital]);
   const dw = dayWinrate(days);
@@ -365,12 +369,15 @@ export function ProDashboard({ unit }: { unit: Unit }) {
                             rows={[
                               { label: 'Capital', value: fmtEur(p.capital), color: C.gain },
                               ...(hasMoves ? [{ label: 'Sans retraits', value: fmtEur(p.sans), color: C.gold }] : []),
-                              ...(p.withdrawals ? [{ label: 'Retraits cumulés', value: fmtEur(-p.withdrawals) }] : []),
+                              ...(p.withdrawals ? [{ label: 'Retraits cumulés', value: fmtEur(-p.withdrawals), color: C.withdraw }] : []),
                             ]}
                           />
                         );
                       }}
                     />
+                    {withdrawalDays.map((d) => (
+                      <ReferenceLine key={d} x={d} stroke={C.withdraw} strokeDasharray="3 3" strokeOpacity={0.8} />
+                    ))}
                     {hasMoves && (
                       <Area type="monotone" dataKey="sans" stroke={C.gold} strokeWidth={1.5} strokeDasharray="5 4" fill="none" isAnimationActive={!reduced} />
                     )}
@@ -389,8 +396,9 @@ export function ProDashboard({ unit }: { unit: Unit }) {
                 <span className="flex items-center gap-1.5">
                   <span className="h-0 w-4 border-t-2 border-dashed" style={{ borderColor: C.gold }} /> Sans retraits
                 </span>
-                <span>
-                  Retraits : <span className="num text-loss">{fmtEur(-capital.withdrawals)}</span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-3 w-0 border-l-2 border-dashed" style={{ borderColor: C.withdraw }} /> Retraits :{' '}
+                  <span className="num text-withdraw">{fmtEur(-capital.withdrawals)}</span>
                 </span>
               </div>
             )}

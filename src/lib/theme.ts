@@ -14,6 +14,7 @@ export interface Theme {
   glow: string; // halo coloré du fond
   title: string; // titres et libellés
   text: string; // texte courant
+  withdraw: string; // retraits (distinct des pertes)
   fontText: FontText;
   fontNum: FontNum;
   scale: TextScale;
@@ -46,37 +47,37 @@ export const DEFAULT_GLASS = 25;
 export const PRESETS: Record<string, { label: string; colors: PresetColors; fontText: FontText; fontNum: FontNum }> = {
   graphite: {
     label: 'Graphite',
-    colors: { accent: '#d9b56c', gain: '#3ecf8e', loss: '#f2706b', bgFrom: '#0e0f13', bgTo: '#1c1d24', glow: '#3a3326', title: '#ffffff', text: '#ffffff' },
+    colors: { accent: '#d9b56c', gain: '#3ecf8e', loss: '#f2706b', bgFrom: '#0e0f13', bgTo: '#1c1d24', glow: '#3a3326', title: '#ffffff', text: '#ffffff', withdraw: '#8b8cf8' },
     fontText: 'manrope',
     fontNum: 'same',
   },
   nuit: {
     label: 'Or de nuit',
-    colors: { accent: '#e6c068', gain: '#34d399', loss: '#ff6b6b', bgFrom: '#070a1f', bgTo: '#2a1250', glow: '#4a2078', title: '#ffffff', text: '#ffffff' },
+    colors: { accent: '#e6c068', gain: '#34d399', loss: '#ff6b6b', bgFrom: '#070a1f', bgTo: '#2a1250', glow: '#4a2078', title: '#ffffff', text: '#ffffff', withdraw: '#8b8cf8' },
     fontText: 'inter',
     fontNum: 'jetbrains',
   },
   ocean: {
     label: 'Océan',
-    colors: { accent: '#5ec8e5', gain: '#4ade80', loss: '#fb7185', bgFrom: '#03121c', bgTo: '#0b2a3d', glow: '#0e4a5e', title: '#ffffff', text: '#ffffff' },
+    colors: { accent: '#5ec8e5', gain: '#4ade80', loss: '#fb7185', bgFrom: '#03121c', bgTo: '#0b2a3d', glow: '#0e4a5e', title: '#ffffff', text: '#ffffff', withdraw: '#8b8cf8' },
     fontText: 'dmsans',
     fontNum: 'same',
   },
   rose: {
     label: 'Or rose',
-    colors: { accent: '#e8b4a0', gain: '#6ee7b7', loss: '#f87171', bgFrom: '#140b12', bgTo: '#2d1623', glow: '#5a2a3d', title: '#ffffff', text: '#ffffff' },
+    colors: { accent: '#e8b4a0', gain: '#6ee7b7', loss: '#f87171', bgFrom: '#140b12', bgTo: '#2d1623', glow: '#5a2a3d', title: '#ffffff', text: '#ffffff', withdraw: '#8b8cf8' },
     fontText: 'jakarta',
     fontNum: 'same',
   },
   foret: {
     label: 'Forêt',
-    colors: { accent: '#e2c275', gain: '#86efac', loss: '#fca5a5', bgFrom: '#06110d', bgTo: '#12261c', glow: '#1f4a35', title: '#ffffff', text: '#ffffff' },
+    colors: { accent: '#e2c275', gain: '#86efac', loss: '#fca5a5', bgFrom: '#06110d', bgTo: '#12261c', glow: '#1f4a35', title: '#ffffff', text: '#ffffff', withdraw: '#8b8cf8' },
     fontText: 'outfit',
     fontNum: 'dmmono',
   },
   minuit: {
     label: 'Noir absolu',
-    colors: { accent: '#f5f5f4', gain: '#22c55e', loss: '#ef4444', bgFrom: '#000000', bgTo: '#0a0a0a', glow: '#1c1c1c', title: '#ffffff', text: '#ffffff' },
+    colors: { accent: '#f5f5f4', gain: '#22c55e', loss: '#ef4444', bgFrom: '#000000', bgTo: '#0a0a0a', glow: '#1c1c1c', title: '#ffffff', text: '#ffffff', withdraw: '#8b8cf8' },
     fontText: 'sora',
     fontNum: 'plexmono',
   },
@@ -121,6 +122,7 @@ export function applyTheme(t: Theme) {
   set('--c-glow', hexToChannels(t.glow));
   set('--c-title', hexToChannels(t.title ?? '#ffffff'));
   set('--c-text', hexToChannels(t.text ?? '#ffffff'));
+  set('--c-withdraw', hexToChannels(t.withdraw ?? '#8b8cf8'));
   set('--c-on-accent', hexToChannels(luminance(t.accent) > 0.45 ? '#111111' : '#ffffff'));
   set('--font-text', `${FONTS_TEXT[t.fontText].family}, system-ui, sans-serif`);
   const num = FONTS_NUM[t.fontNum].family;
@@ -156,7 +158,7 @@ export interface SavedTheme {
   style: ThemeStyle;
 }
 
-export const STYLE_KEYS: (keyof ThemeStyle)[] = ['accent', 'gain', 'loss', 'bgFrom', 'bgTo', 'glow', 'title', 'text', 'fontText', 'fontNum', 'glass'];
+export const STYLE_KEYS: (keyof ThemeStyle)[] = ['accent', 'gain', 'loss', 'bgFrom', 'bgTo', 'glow', 'title', 'text', 'withdraw', 'fontText', 'fontNum', 'glass'];
 
 export function styleOf(t: Theme | ThemeStyle): ThemeStyle {
   return Object.fromEntries(STYLE_KEYS.map((k) => [k, t[k]])) as unknown as ThemeStyle;
