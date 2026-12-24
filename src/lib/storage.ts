@@ -1,4 +1,4 @@
-import type { Settings, Trade } from '../types/trade';
+import type { Movement, Settings, Trade } from '../types/trade';
 import { DEFAULT_LAYOUT, DEFAULT_THEME, defaultThemeLibrary, sanitizeLayout } from './theme';
 import { defaultAccounts } from './calc/accounts';
 
@@ -83,3 +83,7 @@ export const saveLastAccount = (id: string) => {
     /* ignore */
   }
 };
+
+const KEY_LOCAL_MOVEMENTS = 'jx.localMovements.v1';
+export const loadLocalMovements = () => read<Movement[]>(KEY_LOCAL_MOVEMENTS) ?? [];
+export const saveLocalMovements = (m: Movement[]) => write(KEY_LOCAL_MOVEMENTS, m);

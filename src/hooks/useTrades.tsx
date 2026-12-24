@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { ComputedTrade, Trade } from '../types/trade';
+import type { ComputedTrade, Movement, Trade } from '../types/trade';
 import { computeTrades } from '../lib/calc/trade';
 import {
   loadTrades,
@@ -9,7 +9,8 @@ import {
   uploadScreenshot,
 } from '../lib/github/repository';
 import { blobToDataUrl, type CompressedImage } from '../lib/image/compress';
-import { clearLocalTrades, loadLocalTrades, saveLocalTrades } from '../lib/storage';
+import { clearLocalTrades, loadLocalMovements, loadLocalTrades, saveLocalMovements, saveLocalTrades } from '../lib/storage';
+import { loadMovements, mutateMovements } from '../lib/github/repository';
 import { mergeTrades } from '../lib/export/json';
 import { useSettings } from './useSettings';
 
@@ -28,6 +29,10 @@ interface Ctx {
   computed: ComputedTrade[];
   saveTrade: (t: Trade, images: { before?: ImageChange; after?: ImageChange }) => Promise<void>;
   deleteTrade: (id: string) => Promise<void>;
+  /** Retraits et dépôts */
+  movements: Movement[];
+  saveMovement: (m: Movement) => Promise<void>;
+  deleteMovement: (id: string) => Promise<void>;
   /** Modifie plusieurs trades en un seul commit */
   updateMany: (ids: string[], patch: (t: Trade) => Trade) => Promise<void>;
   /** Supprime plusieurs trades (et leurs captures) en un seul commit */
@@ -59,6 +64,7 @@ export function TradesProvider({ children }: { children: ReactNode }) {
   const tradesRef = useRef(trades);
   tradesRef.current = trades;
 
+  const [movements, setMovements] = useState<Movement[]>([]);
   const [lastSync, setLastSync] = useState<Date | null>(null);
   const syncingRef = useRef(false);
   syncingRef.current = syncing;
@@ -72,12 +78,16 @@ export function TradesProvider({ children }: { children: ReactNode }) {
       }
       try {
         if (repo) {
-          const fresh = await loadTrades(repo);
+          const [fresh, moves] = await Promise.all([loadTrades(repo), loadMovements(repo)]);
           // on n'écrase pas une sauvegarde en cours
-          if (!syncingRef.current) setTrades(fresh);
+          if (!syncingRef.current) {
+            setTrades(fresh);
+            setMovements(moves);
+          }
           setLastSync(new Date());
         } else {
           setTrades(loadLocalTrades() ?? (await fetchDemo()));
+          setMovements(loadLocalMovements());
         }
         setStatus('ready');
         setError(null);
@@ -240,11 +250,42 @@ export function TradesProvider({ children }: { children: ReactNode }) {
     () => ({ pipsPerDollar: settings.pipsPerDollar, contractSize: settings.contractSize, eurUsd: settings.eurUsd }),
     [settings.pipsPerDollar, settings.contractSize, settings.eurUsd],
   );
-  const computed = useMemo(() => computeTrades(trades, settings.accounts, calc), [trades, settings.accounts, calc]);
+  const computed = useMemo(() => computeTrades(trades, settings.accounts, calc, movements), [trades, settings.accounts, calc, movements]);
+
+  const movementsRef = useRef(movements);
+  movementsRef.current = movements;
+  const persistMovements = useCallback(
+    async (mutate: (l: Movement[]) => Movement[], message: string) => {
+      const previous = movementsRef.current;
+      setMovements(mutate(previous));
+      setSyncing(true);
+      try {
+        if (repo) setMovements(await mutateMovements(repo, mutate, message));
+        else if (!saveLocalMovements(mutate(previous))) throw new Error('Stockage local plein.');
+      } catch (e) {
+        setMovements(previous);
+        throw e;
+      } finally {
+        setSyncing(false);
+      }
+    },
+    [repo],
+  );
+  const saveMovement = useCallback<Ctx['saveMovement']>(
+    (m) => {
+      const label = `${m.kind === 'withdrawal' ? '💸 Retrait' : '💶 Dépôt'} de ${m.amount} €`;
+      return persistMovements((l) => (l.some((x) => x.id === m.id) ? l.map((x) => (x.id === m.id ? m : x)) : [...l, m]), label);
+    },
+    [persistMovements],
+  );
+  const deleteMovement = useCallback<Ctx['deleteMovement']>(
+    (id) => persistMovements((l) => l.filter((x) => x.id !== id), '🗑️ Suppression d\'un retrait/dépôt'),
+    [persistMovements],
+  );
 
   const value = useMemo(
-    () => ({ mode, status, error, syncing, trades, computed, saveTrade, deleteTrade, updateMany, deleteMany, importTrades, reload, refresh, lastSync, localOnly, resetDemo }),
-    [mode, status, error, syncing, trades, computed, saveTrade, deleteTrade, updateMany, deleteMany, importTrades, reload, refresh, lastSync, localOnly, resetDemo],
+    () => ({ mode, status, error, syncing, trades, computed, saveTrade, deleteTrade, updateMany, deleteMany, importTrades, reload, refresh, lastSync, localOnly, resetDemo, movements, saveMovement, deleteMovement }),
+    [mode, status, error, syncing, trades, computed, saveTrade, deleteTrade, updateMany, deleteMany, importTrades, reload, refresh, lastSync, localOnly, resetDemo, movements, saveMovement, deleteMovement],
   );
   return <TradesContext.Provider value={value}>{children}</TradesContext.Provider>;
 }

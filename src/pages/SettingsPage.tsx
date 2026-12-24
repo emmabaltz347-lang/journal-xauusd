@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/ui/PageHeader';
 import { GlassCard } from '../components/ui/GlassCard';
 import { Icon } from '../components/ui/Icon';
@@ -218,9 +219,14 @@ export default function SettingsPage() {
               </p>
             </div>
           ))}
-          <button type="button" className="btn-ghost w-full border-dashed" onClick={addAccount}>
-            <Icon name="plus" size={16} /> Ajouter un compte
-          </button>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <button type="button" className="btn-ghost w-full border-dashed" onClick={addAccount}>
+              <Icon name="plus" size={16} /> Ajouter un compte
+            </button>
+            <Link to="/retraits" className="btn-ghost w-full">
+              <Icon name="wallet" size={16} /> Retraits et dépôts
+            </Link>
+          </div>
           <p className="text-[11px] text-white/45">
             Un nouveau compte reprend le capital et le % de risque du compte principal (modifiables). Pips, onces par lot et taux EUR/USD ci-dessous
             sont communs à tous les comptes.

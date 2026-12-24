@@ -8,6 +8,7 @@ import DashboardPage from './pages/DashboardPage';
 import TradesPage from './pages/TradesPage';
 import AddEditTradePage from './pages/AddEditTradePage';
 import SettingsPage from './pages/SettingsPage';
+import MovementsPage from './pages/MovementsPage';
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
                   <Route path="ajouter" element={<AddEditTradePage />} />
                   <Route path="modifier/:id" element={<AddEditTradePage />} />
                   <Route path="reglages" element={<SettingsPage />} />
+                  <Route path="retraits" element={<MovementsPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Route>
               </Routes>

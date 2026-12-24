@@ -125,3 +125,21 @@ export type ComputedTrade = Trade & {
   /** Origine du résultat en € */
   pnlSource: 'manual' | 'lots' | 'risk';
 };
+
+/** Mouvement d'argent sur un compte : retrait (ou dépôt) */
+export const MovementSchema = z
+  .object({
+    id: z.string().min(1),
+    accountId: z.string().nullable().default(null),
+    /** date ISO (heure de Paris à la saisie) */
+    date: z.string(),
+    kind: z.enum(['withdrawal', 'deposit']),
+    /** montant en €, toujours positif */
+    amount: z.number().positive(),
+    note: z.string().default(''),
+    createdAt: z.string(),
+  })
+  .passthrough();
+export type Movement = z.infer<typeof MovementSchema>;
+
+export const MovementsFileSchema = z.object({ version: z.literal(1), movements: z.array(MovementSchema) }).passthrough();

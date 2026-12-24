@@ -8,6 +8,7 @@ const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
   { to: '/trades', label: 'Récap', icon: 'list' },
   { to: '/ajouter', label: 'Ajouter', icon: 'plus' },
+  { to: '/retraits', label: 'Retraits', icon: 'wallet' },
   { to: '/reglages', label: 'Réglages', icon: 'settings' },
 ];
 
@@ -72,7 +73,7 @@ function UpdateBanner() {
 export default function AppShell() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const onForm = pathname.startsWith('/ajouter') || pathname.startsWith('/modifier');
+  const onForm = pathname.startsWith('/ajouter') || pathname.startsWith('/modifier') || pathname.startsWith('/retraits');
 
   return (
     <div className="min-h-screen">
@@ -138,7 +139,7 @@ export default function AppShell() {
             to={n.to}
             end={n.end}
             className={({ isActive }) =>
-              `flex min-w-[4rem] flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] transition ${
+              `flex min-w-[3.6rem] flex-col items-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[11px] transition ${
                 isActive ? 'text-gold' : 'text-white/55'
               }`
             }

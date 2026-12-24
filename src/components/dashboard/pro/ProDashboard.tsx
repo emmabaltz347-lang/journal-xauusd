@@ -25,7 +25,8 @@ import { useAccountScope, useStats } from '../../../hooks/useStats';
 import { useTrades } from '../../../hooks/useTrades';
 import { useSettings } from '../../../hooks/useSettings';
 import { useReducedMotion } from '../../../hooks/useReducedMotion';
-import { currentCapital } from '../../../lib/calc/accounts';
+import { accountIdOf, capitalAt, currentCapital, movementTotals } from '../../../lib/calc/accounts';
+import { parisDayKey } from '../../../lib/calc/calendar';
 import { dailySeries, dayWinrate, durationScatter, positiveWeeksShare, timeScatter, tradingScore, type DayPoint } from '../../../lib/calc/daily';
 import { fmtCompactR, fmtDate, fmtEur, fmtPF, fmtPct, fmtR, fmtTime, resultClass } from '../../../lib/format';
 import { CalendarCard } from '../CalendarCard';
@@ -59,13 +60,31 @@ export function ProDashboard({ unit }: { unit: Unit }) {
   const reduced = useReducedMotion();
   const navigate = useNavigate();
   const { filtered } = useFilters();
-  const { computed } = useTrades();
+  const { computed, movements } = useTrades();
   const { settings } = useSettings();
   const scope = useAccountScope();
   const { stats: s, startCapital, grossGainEur, grossLossEur } = useStats();
   const isR = unit === 'R';
 
-  const capital = currentCapital(computed, settings.accounts, scope);
+  const capital = currentCapital(computed, settings.accounts, scope, movements);
+
+  // Évolution du capital (comptes concernés, tous les trades) : avec et sans retraits
+  const capitalSeries = useMemo(() => {
+    const accs = settings.accounts;
+    const inScope = computed.filter((t) => t.closed && scope.includes(t.accountId));
+    const moves = movements.filter((m) => scope.includes(accountIdOf(m, accs)));
+    const dates = [...new Set([...inScope.map((t) => parisDayKey(t.entryAt)), ...moves.map((m) => parisDayKey(m.date))])].sort();
+    if (!dates.length) return [];
+    const endOfDay = (d: string) => Date.parse(`${d}T23:59:59+01:00`);
+    const first = new Date(Date.parse(`${dates[0]}T12:00:00Z`) - 86400000).toISOString().slice(0, 10);
+    return [first, ...dates].map((date) => {
+      const at = endOfDay(date);
+      const cap = capitalAt(computed, accs, scope, at, movements);
+      const { withdrawals, deposits } = movementTotals(movements, accs, scope, at);
+      return { date, capital: cap, sans: Math.round((cap + withdrawals - deposits) * 100) / 100, withdrawals };
+    });
+  }, [computed, movements, settings.accounts, scope]);
+  const hasMoves = capital.withdrawals > 0 || capital.deposits > 0;
   const days = useMemo(() => dailySeries(filtered, startCapital), [filtered, startCapital]);
   const dw = dayWinrate(days);
   const score = useMemo(() => tradingScore(s, positiveWeeksShare(days)), [s, days]);
@@ -107,10 +126,16 @@ export function ProDashboard({ unit }: { unit: Unit }) {
           <CountUp value={s.totalR} format={(n) => fmtR(n)} className={resultClass(s.totalR)} />
           <div className={`num text-[0.55em] font-normal ${resultClass(s.totalEur)}`}>{fmtEur(s.totalEur, true)}</div>
         </Tile>
-        <Tile label="Capital" info="Capital de départ + gains cumulés du ou des comptes">
+        <Tile label="Capital" info="Capital de départ + gains cumulés − retraits + dépôts. « Sans retraits » = capital actuel + total des retraits − dépôts.">
           <CountUp value={capital.current} format={(n) => fmtEur(n)} className="text-gold" />
           <div className="num text-[0.55em] font-normal text-white/50">
-            départ {fmtEur(capital.start)}
+            {hasMoves ? (
+              <>
+                sans retraits <span className="text-white/80">{fmtEur(capital.withoutWithdrawals)}</span>
+              </>
+            ) : (
+              <>départ {fmtEur(capital.start)}</>
+            )}
           </div>
         </Tile>
         <Tile
@@ -307,11 +332,20 @@ export function ProDashboard({ unit }: { unit: Unit }) {
               )}
             </div>
           </Panel>
-          <Panel title="Évolution du capital" info="Capital en fin de journée (comptes concernés)" delay={0.17}>
+          <Panel
+            title="Évolution du capital"
+            info="Capital en fin de journée des comptes concernés. La courbe en pointillés montre le capital sans les retraits (et sans les dépôts)."
+            action={
+              <button type="button" onClick={() => navigate('/retraits')} className="chip hover:border-gold/50 hover:text-gold">
+                + Retrait
+              </button>
+            }
+            delay={0.17}
+          >
             <div className="h-[11em]">
-              {days.length ? (
+              {capitalSeries.length ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={[{ date: days[0].date, capital: startCapital, start: true }, ...days]} margin={{ top: 6, right: 14, left: 0, bottom: 0 }}>
+                  <AreaChart data={capitalSeries} margin={{ top: 6, right: 14, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id="proCap" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor={C.gain} stopOpacity={0.3} />
@@ -322,15 +356,24 @@ export function ProDashboard({ unit }: { unit: Unit }) {
                     <XAxis dataKey="date" {...axisProps} tickFormatter={dayLabel} minTickGap={28} />
                     <YAxis {...axisProps} width={56} domain={['auto', 'auto']} tickFormatter={(n) => eurCompact.format(n)} />
                     <Tooltip
-                      content={({ active, payload }) =>
-                        active && payload?.length ? (
+                      content={({ active, payload }) => {
+                        if (!active || !payload?.length) return null;
+                        const p = payload[0].payload as { date: string; capital: number; sans: number; withdrawals: number };
+                        return (
                           <GlassTooltip
-                            title={fmtDate(`${(payload[0].payload as DayPoint).date}T12:00:00Z`)}
-                            rows={[{ label: 'Capital', value: fmtEur((payload[0].payload as DayPoint).capital), color: C.gain }]}
+                            title={fmtDate(`${p.date}T12:00:00Z`)}
+                            rows={[
+                              { label: 'Capital', value: fmtEur(p.capital), color: C.gain },
+                              ...(hasMoves ? [{ label: 'Sans retraits', value: fmtEur(p.sans), color: C.gold }] : []),
+                              ...(p.withdrawals ? [{ label: 'Retraits cumulés', value: fmtEur(-p.withdrawals) }] : []),
+                            ]}
                           />
-                        ) : null
-                      }
+                        );
+                      }}
                     />
+                    {hasMoves && (
+                      <Area type="monotone" dataKey="sans" stroke={C.gold} strokeWidth={1.5} strokeDasharray="5 4" fill="none" isAnimationActive={!reduced} />
+                    )}
                     <Area type="monotone" dataKey="capital" stroke={C.gain} strokeWidth={2} fill="url(#proCap)" isAnimationActive={!reduced} />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -338,6 +381,19 @@ export function ProDashboard({ unit }: { unit: Unit }) {
                 <EmptyChart />
               )}
             </div>
+            {hasMoves && (
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[0.7em] text-white/55">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-0.5 w-4 rounded" style={{ background: C.gain }} /> Capital
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-0 w-4 border-t-2 border-dashed" style={{ borderColor: C.gold }} /> Sans retraits
+                </span>
+                <span>
+                  Retraits : <span className="num text-loss">{fmtEur(-capital.withdrawals)}</span>
+                </span>
+              </div>
+            )}
           </Panel>
         </div>
         <div className="lg:col-span-2">

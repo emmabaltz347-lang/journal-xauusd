@@ -1,4 +1,4 @@
-import { TradesFileSchema, type Account, type Trade, type TradesFile } from '../../types/trade';
+import { MovementsFileSchema, TradesFileSchema, type Account, type Movement, type Trade, type TradesFile } from '../../types/trade';
 import { DEFAULT_THEME, FONTS_NUM, FONTS_TEXT, sanitizeLayout, styleOf, type Layout, type SavedTheme, type Theme } from '../theme';
 import {
   GitHubError,
@@ -189,4 +189,38 @@ export async function saveSharedSettings(cfg: RepoConfig, s: SharedSettings, att
       if (!conflict || i === attempts - 1) throw e;
     }
   }
+}
+
+// --- Retraits et dépôts (data/cashflows.json du repo privé) ----------------------------
+export const MOVEMENTS_PATH = 'data/cashflows.json';
+
+export function parseMovementsFile(text: string): Movement[] {
+  const json = JSON.parse(text);
+  return MovementsFileSchema.parse(Array.isArray(json) ? { version: 1, movements: json } : json).movements;
+}
+
+export function serializeMovements(list: Movement[]): string {
+  const sorted = [...list].sort((a, b) => a.date.localeCompare(b.date));
+  return JSON.stringify({ version: 1, movements: sorted }, null, 2) + '\n';
+}
+
+export async function loadMovements(cfg: RepoConfig): Promise<Movement[]> {
+  const file = await getTextFile(cfg, MOVEMENTS_PATH);
+  return file ? parseMovementsFile(file.text) : [];
+}
+
+/** Modifie la liste des mouvements à partir de la dernière version du fichier (réessaie en cas de conflit) */
+export async function mutateMovements(cfg: RepoConfig, mutate: (l: Movement[]) => Movement[], message: string, attempts = 3): Promise<Movement[]> {
+  for (let i = 0; i < attempts; i++) {
+    const file = await getTextFile(cfg, MOVEMENTS_PATH);
+    const next = mutate(file ? parseMovementsFile(file.text) : []);
+    try {
+      await putFile(cfg, MOVEMENTS_PATH, utf8ToBase64(serializeMovements(next)), message, file?.sha);
+      return next;
+    } catch (e) {
+      const conflict = e instanceof GitHubError && (e.status === 409 || e.status === 422);
+      if (!conflict || i === attempts - 1) throw e;
+    }
+  }
+  throw new Error('Échec de la sauvegarde');
 }

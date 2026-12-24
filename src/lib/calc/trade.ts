@@ -1,4 +1,4 @@
-import type { Account, ComputedTrade, Direction, Trade } from '../../types/trade';
+import type { Account, ComputedTrade, Direction, Movement, Trade } from '../../types/trade';
 import { accountIdOf, defaultAccounts } from './accounts';
 
 /** Paramètres de calcul, réglables dans les Réglages */
@@ -122,10 +122,23 @@ export function computeTrades(
   trades: Trade[],
   accounts: Account[] | number,
   opts: CalcOptions = DEFAULT_CALC,
+  movements: Movement[] = [],
 ): ComputedTrade[] {
   const accs = typeof accounts === 'number' ? defaultAccounts(accounts) : accounts.length ? accounts : defaultAccounts();
   const capitals = new Map(accs.map((a) => [a.id, a.startingCapital]));
+  // retraits / dépôts appliqués dans l'ordre chronologique, avant les trades qui les suivent
+  const moves = [...movements].sort((a, b) => a.date.localeCompare(b.date));
+  let mi = 0;
+  const applyMovesUntil = (iso: string) => {
+    const at = Date.parse(iso);
+    while (mi < moves.length && Date.parse(moves[mi].date) <= at) {
+      const m = moves[mi++];
+      const id = accountIdOf(m, accs);
+      capitals.set(id, round((capitals.get(id) ?? 0) + signedAmount(m), 2));
+    }
+  };
   return [...trades].sort(byEntryDate).map((t) => {
+    applyMovesUntil(t.entryAt);
     const accountId = accountIdOf(t, accs);
     let capital = capitals.get(accountId) ?? 0;
     const r = effectiveR(t);
@@ -151,3 +164,6 @@ export function computeTrades(
     };
   });
 }
+
+/** Montant signé d'un mouvement : négatif pour un retrait, positif pour un dépôt */
+export const signedAmount = (m: Pick<Movement, 'kind' | 'amount'>) => (m.kind === 'withdrawal' ? -m.amount : m.amount);

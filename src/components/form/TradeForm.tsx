@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { fetchEurUsdAt, type FxQuote } from '../../lib/fx';
 import { Icon } from '../ui/Icon';
 import { DEFAULT_ERROR_TAGS, type Account, type Direction, type Emotion, type Trade } from '../../types/trade';
-import { accountIdOf } from '../../lib/calc/accounts';
+import { accountIdOf, capitalAt } from '../../lib/calc/accounts';
 import { useFilters } from '../../hooks/useFilters';
 import { loadLastAccount, saveLastAccount } from '../../lib/storage';
 import {
@@ -94,7 +94,7 @@ function toDraft(t: Trade | undefined, account: Account, defaultEurUsd: number):
 
 export function TradeForm({ trade, onDone }: { trade?: Trade; onDone: (t: Trade) => void }) {
   const { settings } = useSettings();
-  const { trades, computed, saveTrade, syncing } = useTrades();
+  const { trades, computed, saveTrade, syncing, movements } = useTrades();
   const { filters } = useFilters();
   // compte proposé : celui du trade, sinon le compte filtré, sinon le dernier utilisé, sinon le principal
   const [d, setD] = useState<Draft>(() => {
@@ -175,9 +175,9 @@ export function TradeForm({ trade, onDone }: { trade?: Trade; onDone: (t: Trade)
   // Capital au moment du trade = capital de départ + € des trades antérieurs
   const capitalBefore = useMemo(() => {
     const at = d.entryAt ? new Date(localInputToIso(d.entryAt)).getTime() : Date.now();
-    const prev = computed.filter((t) => t.id !== trade?.id && t.accountId === account.id && new Date(t.entryAt).getTime() < at);
-    return prev.length ? prev[prev.length - 1].capitalAfter : account.startingCapital;
-  }, [computed, d.entryAt, trade?.id, account]);
+    // capital du compte juste avant ce trade : trades antérieurs + retraits / dépôts
+    return capitalAt(computed.filter((t) => t.id !== trade?.id), settings.accounts, [account.id], at, movements);
+  }, [computed, d.entryAt, trade?.id, account, settings.accounts, movements]);
   const rate = parseDecimal(d.eurUsd);
   const calc = { pipsPerDollar: settings.pipsPerDollar, contractSize: settings.contractSize, eurUsd: rate && rate > 0 ? rate : settings.eurUsd };
   const lots = parseDecimal(d.lots);

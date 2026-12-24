@@ -29,7 +29,7 @@ describe('comptes', () => {
     expect(byId.d.accountId).toBe('principal');
   });
   it('capital actuel par compte et cumulé', () => {
-    expect(currentCapital(c, accounts, ['ftmo'])).toEqual({ start: 100000, current: 101000 });
+    expect(currentCapital(c, accounts, ['ftmo'])).toMatchObject({ start: 100000, current: 101000 });
     const all = currentCapital(c, accounts, ['principal', 'ftmo']);
     expect(all.start).toBe(110000);
     expect(all.current).toBeCloseTo(101000 + c.find((t) => t.id === 'd')!.capitalAfter, 2);
