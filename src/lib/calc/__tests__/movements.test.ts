@@ -52,3 +52,19 @@ describe('retraits et dépôts', () => {
     expect(currentCapital(plain, accounts, ['principal']).withoutWithdrawals).toBe(currentCapital(plain, accounts, ['principal']).current);
   });
 });
+
+describe('échange (swap)', () => {
+  it("compte dans le capital et les totaux, sans modifier le résultat du trade", async () => {
+    const { computeStats } = await import('../stats');
+    const t = [
+      mkTrade({ id: 'x', entryAt: '2026-11-03T09:00:00+01:00', exchangeEur: -2.35 }), // +200 €, échange -2,35 €
+      mkTrade({ id: 'y', entryAt: '2026-11-04T09:00:00+01:00' }),
+    ];
+    const c = computeTrades(t, accounts);
+    expect(c[0].pnlEur).toBe(200);
+    expect(c[0].netEur).toBe(197.65);
+    expect(c[0].capitalAfter).toBe(10197.65);
+    expect(c[1].capitalBefore).toBe(10197.65);
+    expect(computeStats(c).totalEur).toBeCloseTo(197.65 + c[1].pnlEur, 2);
+  });
+});

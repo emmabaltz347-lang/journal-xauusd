@@ -101,6 +101,7 @@ export function TradeDetailModal({ trade, onClose }: { trade: ComputedTrade | nu
             <Info label="Lots">{t.lots != null ? String(t.lots).replace('.', ',') : '—'}</Info>
             <Info label="Résultat en $">{t.pnlUsd != null ? fmtUsd(t.pnlUsd, true) : '—'}</Info>
             <Info label="Échange">{t.exchangeEur != null ? fmtEur(t.exchangeEur, true) : '—'}</Info>
+            {t.exchangeEur != null && <Info label="Net (avec échange)">{fmtEur(t.netEur, true)}</Info>}
             <Info label="Risque">
               {fmtEur(t.riskEur)} · {String(t.riskPercent).replace('.', ',')} %
             </Info>

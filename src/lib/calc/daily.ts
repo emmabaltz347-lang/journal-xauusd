@@ -26,7 +26,7 @@ export function dailySeries(trades: ComputedTrade[], startCapital = 0): DayPoint
     const k = parisDayKey(t.entryAt);
     const g = map.get(k) ?? { r: 0, pnl: 0, count: 0 };
     g.r += t.r;
-    g.pnl += t.pnlEur;
+    g.pnl += t.netEur;
     g.count++;
     map.set(k, g);
   }

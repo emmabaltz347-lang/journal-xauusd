@@ -50,7 +50,7 @@ export function buildMonth(trades: ComputedTrade[], year: number, month: number)
     const g = byDay.get(k) ?? { count: 0, wins: 0, pnl: 0, r: 0, notes: false };
     g.count++;
     if (t.r > 0) g.wins++;
-    g.pnl += t.pnlEur;
+    g.pnl += t.netEur;
     g.r += t.r;
     g.notes ||= !!t.notes.trim();
     byDay.set(k, g);

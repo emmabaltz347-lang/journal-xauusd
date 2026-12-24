@@ -146,7 +146,9 @@ export function computeTrades(
     const rr = r ?? 0;
     const { pnl, source } = closed ? tradePnlEur(t, rr, capital, opts) : { pnl: 0, source: 'risk' as const };
     const capitalBefore = capital;
-    capital = round(capital + pnl, 2);
+    // l'échange (swap) s'ajoute au capital, sans modifier le résultat affiché du trade
+    const netEur = round(pnl + (t.exchangeEur ?? 0), 2);
+    capital = round(capital + netEur, 2);
     capitals.set(accountId, capital);
     // risque prévu = capital × % de risque saisi (indépendant des lots)
     const riskEur = round((capitalBefore * t.riskPercent) / 100, 2);
@@ -160,6 +162,7 @@ export function computeTrades(
       closed,
       capitalBefore,
       pnlEur: pnl,
+      netEur,
       pnlSource: source,
       riskEur,
       capitalAfter: capital,

@@ -68,7 +68,7 @@ export function recapByPeriod(trades: ComputedTrade[], kind: RecapKind): RecapRo
     if (t.r > 0) row.wins++;
     if (t.r < 0) row.losses++;
     row.totalR += t.r;
-    row.totalEur += t.pnlEur;
+    row.totalEur += t.netEur;
     row.bestR = Math.max(row.bestR, t.r);
     row.worstR = Math.min(row.worstR, t.r);
     map.set(p.key, row);

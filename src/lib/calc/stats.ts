@@ -73,7 +73,7 @@ export function computeStats(trades: ComputedTrade[], startCapital?: number): St
   const curveR = rs.map((r) => (cumR += r));
   const start = startCapital ?? closed[0]?.capitalBefore ?? 0;
   let cap = start;
-  const curveEur = closed.map((t) => (cap += t.pnlEur));
+  const curveEur = closed.map((t) => (cap += t.netEur));
 
   const s = streaks(rs);
   return {
@@ -82,7 +82,7 @@ export function computeStats(trades: ComputedTrade[], startCapital?: number): St
     losses: lossesR.length,
     breakeven: rs.length - winsR.length - lossesR.length,
     totalR: round(rs.reduce((a, b) => a + b, 0), 2),
-    totalEur: round(closed.reduce((a, t) => a + t.pnlEur, 0), 2),
+    totalEur: round(closed.reduce((a, t) => a + t.netEur, 0), 2),
     winrate: closed.length ? winsR.length / closed.length : 0,
     expectancy: round(mean(rs), 3),
     profitFactor: profitFactor(rs),
@@ -119,7 +119,7 @@ export function equityCurve(trades: ComputedTrade[], startCapital?: number): Equ
   ];
   closed.forEach((t, i) => {
     cumR = round(cumR + t.r, 2);
-    cap = round(cap + t.pnlEur, 2);
+    cap = round(cap + t.netEur, 2);
     peakR = Math.max(peakR, cumR);
     peakEur = Math.max(peakEur, cap);
     pts.push({
